@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <title>Le jeu</title>
 <style>
-:root{--navy:#1F3864;--navy2:#2a4a7c;--gold:#F2C14E;--green:#3FA34D;--ink:#fff;--muted:#b9c4d8}
+:root{--navy:#1F3864;--navy2:#2a4a7c;--gold:#F2C14E;--muted:#b9c4d8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font-family:Carlito,Calibri,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:var(--navy);color:#fff;font-family:Carlito,Calibri,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
 .tag{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
 h1{font-size:34px;margin:18px 0 8px}
@@ -28,12 +28,8 @@ button{font:inherit;cursor:pointer;border:0}
 .chrono.fin{border-color:#c0392b}
 .grow{flex:1}
 .note{font-size:16px;color:var(--muted);text-align:center;margin-top:12px}
-.score{font-size:76px;font-weight:700;color:var(--gold);text-align:center;margin:18px 0 0}
-.temps{font-size:26px;text-align:center;margin:4px 0 20px}
-.nom{font-size:30px;text-align:center;font-weight:700;margin-top:26px}
-.recap{list-style:none;padding:0;margin:8px 0 0}
-.recap li{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--navy2);font-size:16px}
-.ok{color:#7fd88a}.ko{color:#f0a39a}
+.fini{font-size:30px;text-align:center;margin-top:40px;font-weight:700}
+.reseau{font-size:13px;color:var(--muted);text-align:center;margin-top:10px;min-height:18px}
 </style>
 </head>
 <body>
@@ -43,93 +39,104 @@ button{font:inherit;cursor:pointer;border:0}
 var Q=[
  {q:"En quelle année la loi permet-elle pour la première fois de retirer l’enfant à un père indigne ?",r:["1638","1889","1958","2002"],b:1},
  {q:"Au conseil de la vie sociale, qui a droit au dernier biscuit ?",r:["Le président élu","Le plus jeune","Celui qui a lu le règlement de fonctionnement","Aucun texte ne le prévoit"],b:3},
+ {q:"Quelle est la capitale de l’Australie ?",r:["Sydney","Melbourne","Canberra","Perth"],b:2},
  {q:"Qui ordonne une mesure d’assistance éducative ?",r:["Le maire","Le juge des enfants","La direction du CDEF","L’enfant lui-même"],b:1},
  {q:"Combien d’outils la loi 2002-2 a-t-elle créés pour faire vivre les droits des personnes accueillies ?",r:["3","5","7","12"],b:2},
+ {q:"Combien font 15 % de 80 ?",r:["8","10","12","15"],b:2},
  {q:"Depuis 2007, la protection judiciaire est dite « subsidiaire ». Cela veut dire :",r:["Qu’elle passe en premier","Qu’elle intervient en second recours","Qu’elle est facultative","Qu’elle est payante"],b:1},
  {q:"Selon la théorie de l’attachement, au centre des besoins fondamentaux de l’enfant, on trouve :",r:["Le besoin d’autonomie","Le méta-besoin de sécurité","Le besoin de loisirs","Le besoin de règles"],b:1},
+ {q:"Quel est le plus long fleuve de France ?",r:["La Seine","La Loire","Le Rhône","La Garonne"],b:1},
  {q:"Quel est le premier degré de la pyramide de l’Anesm ?",r:["La codécision","La concertation","La consultation","L’expression"],b:3},
  {q:"Pour qu’un enfant monte l’échelle de la participation, combien faut-il de personnes pour la tenir ?",r:["Une, si elle est formée","Deux, c’est plus sûr","Toute l’équipe, direction comprise","Aucune, il se débrouille"],b:2},
+ {q:"Un train part à 9 h 40 et roule 2 h 35. À quelle heure arrive-t-il ?",r:["11 h 75","12 h 15","12 h 05","11 h 15"],b:1},
  {q:"Dans l’échelle de Roger Hart, le barreau « décoration » veut dire :",r:["L’enfant décide","L’enfant est là pour la photo","L’enfant décore la salle","L’enfant est consulté"],b:1},
  {q:"Combien de temps un enfant né sous le secret attend-il avant de pouvoir être adopté ?",r:["15 jours","2 mois","6 mois","1 an"],b:1},
+ {q:"Qui a peint « La Jeune Fille à la perle » ?",r:["Rembrandt","Vermeer","Van Gogh","Rubens"],b:1},
  {q:"En 2024, quelle part des enfants accueillis en urgence au CDEF sont restés au-delà de la durée prévue ?",r:["26 %","46 %","64 %","88 %"],b:2},
  {q:"Le tour d’abandon des hospices tournait dans quel sens ?",r:["Le sens des aiguilles d’une montre","Le sens inverse","Le sens de l’Histoire","Cela ne figure dans aucun programme de formation"],b:2},
+ {q:"Quel nombre vient ensuite : 1, 1, 2, 3, 5, 8… ?",r:["11","12","13","14"],b:2},
  {q:"Comment s’appelle le chien du CDEF ?",r:["Umi","Ummi","Youmi","Médor"],b:1}
 ];
-var DUREE=20, CLE="jeu-m1-etat";
-var etat=lire()||{nom:"",i:-1,rep:[],t:[]};
-var app=document.getElementById("app"), minuterie=null;
+var DUREE=20, RELAIS=new URLSearchParams(location.search).get("relais")||"https://ntfy.sh/";
+var partie=(new URLSearchParams(location.search).get("p")||"").replace(/[^a-z0-9]/gi,"").slice(0,16);
+var CLE="jeu-m1-joueur-"+partie;
+var app=document.getElementById("app"), minuterie=null, envoi=null;
 function lire(){try{return JSON.parse(localStorage.getItem(CLE))}catch(e){return null}}
 function garder(){try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}}
+function hasard(n){var s="",a="abcdefghjkmnpqrstuvwxyz23456789";for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+var etat=lire()||{id:hasard(10),nom:"",i:-1,rep:[],t:[]};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function vider(){clearInterval(minuterie);app.textContent=""}
+function bilan(){var b=0,t=0;Q.forEach(function(d,k){if(etat.rep[k]===d.b){b++;t+=etat.t[k]}});return{b:b,t:Math.round(t*10)/10}}
+/* Le relais reçoit toujours l'état complet du joueur : un message perdu est rattrapé par le suivant. */
+var aEnvoyer=false, ligne=null;
+function publier(){aEnvoyer=true;pousser()}
+function pousser(){
+ if(!aEnvoyer||envoi)return;
+ aEnvoyer=false;
+ var fini=etat.i>=Q.length, r=fini?bilan():null;
+ var msg={v:1,id:etat.id,nom:etat.nom,q:Math.min(etat.i+1,Q.length),total:Q.length,fini:fini,bons:r?r.b:null,temps:r?r.t:null,ts:Date.now()};
+ envoi=fetch(RELAIS+"m1jeu-"+partie,{method:"POST",body:JSON.stringify(msg)})
+  .then(function(rep){if(!rep.ok)throw new Error(rep.status);montrerReseau("")})
+  .catch(function(){aEnvoyer=true;montrerReseau("Connexion difficile, nouvel essai…");})
+  .then(function(){envoi=null;if(aEnvoyer)setTimeout(pousser,3000)});
+}
+function montrerReseau(t){if(ligne)ligne.textContent=t}
+function piedReseau(){ligne=el("div","reseau","");app.appendChild(ligne)}
+function sansPartie(){
+ vider();
+ app.appendChild(el("h1",null,"Le jeu"));
+ app.appendChild(el("p",null,"Scannez le QR code affiché à l’écran pour rejoindre la partie."));
+}
 function accueil(){
  vider();
- app.appendChild(el("div","tag","Faire de la parole une ressource"));
  app.appendChild(el("h1",null,"Le jeu"));
- app.appendChild(el("p",null,"Treize questions, vingt secondes chacune. Le plus de bonnes réponses l’emporte ; à égalité, le plus rapide."));
- var champ=el("input");champ.placeholder="Votre prénom";champ.value=etat.nom;champ.maxLength=24;champ.autocomplete="off";
+ app.appendChild(el("p",null,"Dix-neuf questions, vingt secondes chacune. Le plus de bonnes réponses l’emporte ; à égalité, le plus rapide."));
+ var champ=el("input");champ.placeholder="Votre prénom";champ.value=etat.nom;champ.maxLength=20;champ.autocomplete="off";
  app.appendChild(champ);
- var go=el("button","main","Je suis prêt");go.disabled=!champ.value.trim();
+ var go=el("button","main","C’est parti");go.disabled=!champ.value.trim();
  champ.oninput=function(){go.disabled=!champ.value.trim()};
- go.onclick=function(){etat={nom:champ.value.trim(),i:0,rep:[],t:[]};garder();attente()};
+ go.onclick=function(){etat.nom=champ.value.trim();etat.i=0;etat.rep=[];etat.t=[];garder();publier();question()};
  app.appendChild(go);
-}
-function attente(){
- vider();
- var n=etat.i+1;
- app.appendChild(el("div","tag",etat.nom));
- app.appendChild(el("h1",null,"Question "+n+" / "+Q.length));
- app.appendChild(el("p",null,"Quand la question "+n+" s’affiche à l’écran, touchez le bouton : le chrono démarre."));
- app.appendChild(el("div","grow"));
- var go=el("button","main","Afficher la question "+n);go.onclick=question;app.appendChild(go);
+ piedReseau();
 }
 function question(){
  vider();
- var k=etat.i, d=Q[k], debut=Date.now(), fini=false;
+ var k=etat.i, d=Q[k], debut=Date.now(), finie=false;
  var haut=el("div","haut");haut.appendChild(el("div","tag","Question "+(k+1)+" / "+Q.length));
  var c=el("div","chrono",String(DUREE));haut.appendChild(c);app.appendChild(haut);
  app.appendChild(el("h2",null,d.q));
  var boutons=[];
  d.r.forEach(function(txt,j){
   var b=el("button","rep");b.appendChild(el("b",null,"ABCD"[j]+"."));b.appendChild(el("span",null,txt));
-  b.onclick=function(){if(fini)return;fin(j)};boutons.push(b);app.appendChild(b);
+  b.onclick=function(){if(!finie)fin(j)};boutons.push(b);app.appendChild(b);
  });
  var info=el("div","note","");app.appendChild(info);
  app.appendChild(el("div","grow"));
- var suite=el("button","main",k+1<Q.length?"Question suivante":"Voir mon résultat");suite.disabled=true;app.appendChild(suite);
- suite.onclick=function(){etat.i++;garder();etat.i<Q.length?attente():resultat()};
+ piedReseau();
  minuterie=setInterval(function(){
   var reste=Math.max(0,DUREE-Math.floor((Date.now()-debut)/1000));
   c.textContent=String(reste);if(reste<=5)c.classList.add("fin");
-  if(reste===0&&!fini)fin(-1);
+  if(reste===0&&!finie)fin(-1);
  },200);
  function fin(j){
-  fini=true;clearInterval(minuterie);
-  var t=Math.min(DUREE,(Date.now()-debut)/1000);
-  etat.rep[k]=j;etat.t[k]=t;garder();
+  finie=true;clearInterval(minuterie);
+  etat.rep[k]=j;etat.t[k]=Math.min(DUREE,(Date.now()-debut)/1000);
   boutons.forEach(function(b,m){b.disabled=true;if(m===j)b.classList.add("choisie")});
   info.textContent=j<0?"Temps écoulé.":"Réponse enregistrée.";
-  suite.disabled=false;
+  setTimeout(function(){etat.i++;garder();publier();etat.i<Q.length?question():termine()},1200);
  }
 }
-function resultat(){
+function termine(){
  vider();
- var bons=0,temps=0;
- Q.forEach(function(d,k){if(etat.rep[k]===d.b){bons++;temps+=etat.t[k]}});
- app.appendChild(el("div","nom",etat.nom));
- app.appendChild(el("div","score",bons+" / "+Q.length));
- app.appendChild(el("div","temps",temps.toFixed(1).replace(".",",")+" s sur les bonnes réponses"));
- var ul=el("ul","recap");
- Q.forEach(function(d,k){
-  var li=el("li");li.appendChild(el("span",null,"Question "+(k+1)));
-  var ok=etat.rep[k]===d.b;li.appendChild(el("span",ok?"ok":"ko",ok?"juste":"faux"));ul.appendChild(li);
- });
- app.appendChild(ul);
+ app.appendChild(el("div","fini","C’est fini, "+etat.nom+" !"));
+ app.appendChild(el("p",null,"Les résultats s’afficheront à l’écran quand tout le monde aura terminé."));
  app.appendChild(el("div","grow"));
- var re=el("button","main","Rejouer");re.style.marginTop="18px";
- re.onclick=function(){etat={nom:etat.nom,i:-1,rep:[],t:[]};garder();accueil()};app.appendChild(re);
+ piedReseau();
 }
-if(etat.i<0)accueil();else if(etat.i>=Q.length)resultat();else attente();
+if(!partie)sansPartie();
+else if(etat.i<0||!etat.nom)accueil();
+else{publier();etat.i>=Q.length?termine():question()}
 </script>
 </body>
 </html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Le jeu · écran</title>
+<style>
+:root{--navy:#1F3864;--navy2:#2a4a7c;--gold:#F2C14E;--muted:#b9c4d8;--vert:#7fd88a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--navy);color:#fff;font-family:Carlito,Calibri,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0}
+#jeu{display:grid;grid-template-columns:42% 58%;height:100vh}
+.gauche{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 3vw;border-right:2px solid var(--navy2)}
+.gauche h1{font-size:6vh;margin:0 0 3vh}
+#qr{background:#fff;padding:2.2vh;border-radius:1.6vh;line-height:0}
+#qr svg{width:44vh;height:44vh;display:block}
+.adresse{font-size:2.4vh;margin-top:2.4vh;color:#dfe6f2;text-align:center;word-break:break-all}
+.droite{display:flex;flex-direction:column;padding:5vh 4vw}
+.droite h2{font-size:4vh;margin:0 0 3vh;color:var(--gold)}
+#joueurs{flex:1;display:flex;flex-direction:column;gap:2.6vh;overflow:hidden}
+.vide{font-size:3vh;color:var(--muted)}
+.joueur{display:grid;grid-template-columns:26% 1fr 22%;align-items:center;gap:2vw}
+.nom{font-size:3.6vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cases{display:flex;gap:.5vw}
+.cases i{flex:1;height:2.4vh;border-radius:.6vh;background:var(--navy2)}
+.cases i.faite{background:var(--gold)}
+.cases i.encours{background:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.etat{font-size:2.8vh;text-align:right;color:#dfe6f2;white-space:nowrap}
+.etat.ok{color:var(--vert);font-weight:700}
+.bas{display:flex;align-items:center;justify-content:space-between;margin-top:3vh}
+#reseau{font-size:2vh;color:var(--muted)}
+#voir{padding:2vh 3vw;border-radius:1.4vh;background:var(--navy2);color:#fff;font-size:3vh;font-weight:700}
+#voir.pret{background:var(--gold);color:var(--navy)}
+#voir:disabled{opacity:.4}
+#nouvelle{background:none;color:var(--muted);font-size:1.8vh;text-decoration:underline;padding:0}
+#podium{display:none;height:100vh;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8vh}
+#podium h1{font-size:7vh;margin:0 0 auto;padding-top:7vh;color:var(--gold)}
+.marches{display:flex;align-items:flex-end;gap:2vw}
+.marche{width:24vw;display:flex;flex-direction:column;align-items:center}
+.marche .qui{font-size:5vh;font-weight:700;min-height:7vh;opacity:0;transform:translateY(3vh);transition:opacity .8s,transform .8s;text-align:center}
+.marche.vue .qui{opacity:1;transform:none}
+.marche .socle{width:100%;border-radius:1.4vh 1.4vh 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:9vh;font-weight:700;padding-top:2vh;color:var(--navy)}
+.m1 .socle{height:34vh;background:var(--gold)}
+.m2 .socle{height:24vh;background:#d9dee8}
+.m3 .socle{height:16vh;background:#c89a6a}
+.m1.vue .qui{font-size:6.5vh;color:var(--gold)}
+#suite{position:fixed;right:3vw;bottom:3vh;font-size:2vh;color:var(--muted)}
+#retour{position:fixed;left:3vw;bottom:3vh;background:none;color:var(--muted);font-size:1.8vh;text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="jeu">
+ <div class="gauche">
+  <h1>Le jeu</h1>
+  <div id="qr"></div>
+  <div class="adresse" id="adresse"></div>
+ </div>
+ <div class="droite">
+  <h2>Qui en est où</h2>
+  <div id="joueurs"><div class="vide">En attente des joueurs…</div></div>
+  <div class="bas">
+   <div><div id="reseau">Connexion…</div><button id="nouvelle">Nouvelle partie</button></div>
+   <button id="voir" disabled>Voir les résultats</button>
+  </div>
+ </div>
+</div>
+<div id="podium">
+ <h1>Résultats</h1>
+ <div class="marches">
+  <div class="marche m2"><div class="qui"></div><div class="socle">2</div></div>
+  <div class="marche m1"><div class="qui"></div><div class="socle">1</div></div>
+  <div class="marche m3"><div class="qui"></div><div class="socle">3</div></div>
+ </div>
+ <div id="suite">Clic, espace ou télécommande pour la suite</div>
+ <button id="retour">Revenir aux joueurs</button>
+</div>
+<script src="qr.min.js"></script>
+<script>
+"use strict";
+var params=new URLSearchParams(location.search);
+var RELAIS=params.get("relais")||"https://ntfy.sh/";
+var CLE="jeu-m1-partie";
+function hasard(n){var s="",a="abcdefghjkmnpqrstuvwxyz23456789";for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function lire(){try{return localStorage.getItem(CLE)}catch(e){return null}}
+function garder(v){try{localStorage.setItem(CLE,v)}catch(e){}}
+var partie=params.get("p")||lire()||hasard(10); garder(partie);
+var joueurs={}, source=null, vus={};
+function lienJoueur(){
+ var base=location.href.replace(/animateur\.html.*$/,"");
+ var u=base+"?p="+partie; if(params.get("relais"))u+="&relais="+encodeURIComponent(RELAIS);
+ return u;
+}
+function dessinerQR(){
+ var u=lienJoueur(), q=qrcode(0,"M"); q.addData(u); q.make();
+ document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:8,margin:4,scalable:true});
+ document.getElementById("adresse").textContent=u.replace(/^https?:\/\//,"");
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function afficher(){
+ var box=document.getElementById("joueurs"), liste=Object.keys(joueurs).map(function(k){return joueurs[k]});
+ box.textContent="";
+ if(!liste.length){box.appendChild(el("div","vide","En attente des joueurs…"));}
+ liste.sort(function(a,b){return a.arrivee-b.arrivee});
+ liste.forEach(function(j){
+  var l=el("div","joueur");
+  l.appendChild(el("div","nom",j.nom||"…"));
+  var cases=el("div","cases");
+  for(var i=1;i<=j.total;i++){var c=el("i");if(j.fini||i<j.q)c.className="faite";else if(i===j.q)c.className="encours";cases.appendChild(c)}
+  l.appendChild(cases);
+  l.appendChild(el("div","etat"+(j.fini?" ok":""),j.fini?"Terminé":"Question "+j.q+" / "+j.total));
+  box.appendChild(l);
+ });
+ var finis=liste.filter(function(j){return j.fini}).length, bouton=document.getElementById("voir");
+ bouton.disabled=finis===0;
+ bouton.classList.toggle("pret",finis>0&&finis===liste.length);
+}
+function recevoir(texte){
+ var m;try{m=JSON.parse(texte)}catch(e){return}
+ if(!m||m.v!==1||!m.id)return;
+ var a=joueurs[m.id];
+ if(a&&a.ts>m.ts)return;
+ joueurs[m.id]={id:m.id,nom:String(m.nom||"").slice(0,20),q:Math.max(1,+m.q||1),total:+m.total||19,fini:!!m.fini,bons:+m.bons||0,temps:+m.temps||0,ts:+m.ts||0,arrivee:a?a.arrivee:(+m.ts||Date.now())};
+ afficher();
+}
+function ecouter(){
+ if(source)source.close();
+ source=new EventSource(RELAIS+"m1jeu-"+partie+"/sse?since=all");
+ var r=document.getElementById("reseau");
+ source.onopen=function(){r.textContent="Connecté · partie "+partie};
+ source.onerror=function(){r.textContent="Reconnexion…"};
+ source.onmessage=function(ev){
+  var d;try{d=JSON.parse(ev.data)}catch(e){return}
+  if(d.event!=="message"||vus[d.id])return; vus[d.id]=1; recevoir(d.message);
+ };
+}
+/* Résultats : le 3e d'abord, puis le 1er et le 2e ensemble. Aucun score n'est affiché. */
+var etape=0, classement=[];
+function ouvrirResultats(){
+ classement=Object.keys(joueurs).map(function(k){return joueurs[k]}).filter(function(j){return j.fini})
+  .sort(function(a,b){return b.bons-a.bons||a.temps-b.temps});
+ document.querySelectorAll(".marche").forEach(function(m){m.classList.remove("vue");m.querySelector(".qui").textContent=""});
+ document.querySelector(".m1 .qui").textContent=classement[0]?classement[0].nom:"";
+ document.querySelector(".m2 .qui").textContent=classement[1]?classement[1].nom:"";
+ document.querySelector(".m3 .qui").textContent=classement[2]?classement[2].nom:"";
+ etape=0;
+ document.getElementById("jeu").style.display="none";
+ document.getElementById("podium").style.display="flex";
+ document.getElementById("suite").style.visibility="visible";
+}
+function suite(){
+ if(document.getElementById("podium").style.display!=="flex")return;
+ etape++;
+ if(etape===1)document.querySelector(".m3").classList.add("vue");
+ if(etape===2){document.querySelector(".m2").classList.add("vue");document.querySelector(".m1").classList.add("vue");document.getElementById("suite").style.visibility="hidden"}
+}
+document.getElementById("voir").onclick=ouvrirResultats;
+document.getElementById("podium").addEventListener("click",function(e){if(e.target.id!=="retour")suite()});
+document.addEventListener("keydown",function(e){if([" ","PageDown","ArrowRight","Enter"].indexOf(e.key)>=0){e.preventDefault();suite()}});
+document.getElementById("retour").onclick=function(){document.getElementById("podium").style.display="none";document.getElementById("jeu").style.display="grid"};
+document.getElementById("nouvelle").onclick=function(){
+ if(!confirm("Commencer une nouvelle partie ? Les joueurs actuels devront scanner le nouveau QR code."))return;
+ partie=hasard(10);garder(partie);joueurs={};vus={};afficher();dessinerQR();ecouter();
+};
+dessinerQR(); afficher(); ecouter();
+</script>
+</body>
+</html>

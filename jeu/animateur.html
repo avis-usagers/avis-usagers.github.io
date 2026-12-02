@@ -6,39 +6,48 @@
 <meta name="robots" content="noindex">
 <title>Le jeu · écran</title>
 <style>
-:root{--navy:#1F3864;--navy2:#2a4a7c;--gold:#F2C14E;--muted:#b9c4d8;--vert:#7fd88a}
+:root{--navy:#1F3864;--navy2:#2a4a7c;--gold:#F2C14E;--muted:#b9c4d8;--vert:#2e8b57;--clair:#dfe6f2}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--navy);color:#fff;font-family:Carlito,Calibri,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-button{font:inherit;cursor:pointer;border:0}
-#jeu{display:grid;grid-template-columns:42% 58%;height:100vh}
-.gauche{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 3vw;border-right:2px solid var(--navy2)}
-.gauche h1{font-size:6vh;margin:0 0 3vh}
+.ecran{display:none;height:100vh;width:100vw}
+.ecran.vu{display:flex}
+/* l'accueil : le QR à gauche, les joueurs à droite */
+#accueil{display:none;grid-template-columns:44% 56%}
+#accueil.vu{display:grid}
+.gauche{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 3vw;border-right:.3vh solid var(--navy2)}
+.gauche h1{font-size:7vh;margin:0 0 2.5vh}
 #qr{background:#fff;padding:2.2vh;border-radius:1.6vh;line-height:0}
-#qr svg{width:44vh;height:44vh;display:block}
-.adresse{font-size:2.4vh;margin-top:2.4vh;color:#dfe6f2;text-align:center;word-break:break-all}
-.droite{display:flex;flex-direction:column;padding:5vh 4vw}
-.droite h2{font-size:4vh;margin:0 0 3vh;color:var(--gold)}
-#joueurs{flex:1;display:flex;flex-direction:column;gap:2.6vh;overflow:hidden}
+#qr svg{width:50vh;height:50vh;display:block}
+.consigne{font-size:3vh;margin-top:2.4vh;color:var(--clair)}
+.droite{display:flex;flex-direction:column;padding:6vh 4vw}
+.droite h2{font-size:4.4vh;margin:0 0 3vh;color:var(--gold)}
+#noms{display:flex;flex-wrap:wrap;gap:1.6vh;align-content:flex-start}
+#noms span{font-size:3.6vh;font-weight:700;background:var(--navy2);padding:1vh 2vh;border-radius:1.2vh}
 .vide{font-size:3vh;color:var(--muted)}
-.joueur{display:grid;grid-template-columns:26% 1fr auto;align-items:center;gap:2vw}
-.nom{font-size:3.6vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cases{display:flex;gap:.5vw}
-.cases i{flex:1;height:2.4vh;border-radius:.6vh;background:var(--navy2)}
-.cases i.faite{background:var(--gold)}
-.cases i.encours{background:#fff;animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
-.etat{font-size:2.8vh;text-align:right;color:#dfe6f2;white-space:nowrap}
-.etat.ok{color:var(--vert);font-weight:700}
-.bas{display:flex;align-items:center;justify-content:space-between;margin-top:3vh}
-#reseau{font-size:2vh;color:var(--muted)}
-#voir{padding:2vh 3vw;border-radius:1.4vh;background:var(--navy2);color:#fff;font-size:3vh;font-weight:700}
-#voir.pret{background:var(--gold);color:var(--navy)}
-#voir:disabled{opacity:.4}
-#nouvelle{background:none;color:var(--muted);font-size:1.8vh;text-decoration:underline;padding:0}
-#podium{display:none;height:100vh;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8vh}
+.pied{margin-top:auto;font-size:2.2vh;color:var(--muted)}
+/* une question */
+#question{flex-direction:column;padding:5vh 5vw}
+.barre{display:flex;justify-content:space-between;align-items:center}
+.num{font-size:3.2vh;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.anneau{position:relative;width:15vh;height:15vh}
+.anneau svg{width:100%;height:100%;transform:rotate(-90deg)}
+.anneau circle{fill:none;stroke-width:9}
+.anneau .fond{stroke:var(--navy2)}
+.anneau .reste{stroke:var(--gold);stroke-linecap:round}
+.anneau .reste.fin{stroke:#e0574a}
+.anneau b{position:absolute;inset:0;display:grid;place-items:center;font-size:6vh}
+#q{font-size:6.8vh;line-height:1.2;margin:3vh 0 4.5vh;font-weight:700}
+#reps{display:grid;grid-template-columns:1fr 1fr;gap:2.6vh 2.4vw}
+.rep{display:flex;align-items:center;gap:2vw;font-size:5vh;padding:3vh 2.4vw;border-radius:1.8vh;background:var(--navy2);transition:background .5s,opacity .5s}
+.rep b{color:var(--gold);font-size:4.6vh;min-width:4vh}
+.rep.bonne{background:var(--vert)}
+.rep.bonne b{color:#fff}
+.rep.eteinte{opacity:.35}
+#compte{margin-top:auto;font-size:3vh;color:var(--clair);text-align:right}
+/* les résultats */
+#podium{flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8vh;position:relative}
 #podium h1{font-size:7vh;margin:0 0 auto;padding-top:7vh;color:var(--gold);position:relative;z-index:1}
 .marches{display:flex;align-items:flex-end;gap:2vw;position:relative;z-index:1}
-/* Ummi : au second clic, il traverse l'écran en roulant (deux tours, 3 s), entre le titre et les noms, sous le podium */
 #ummi{position:fixed;left:0;top:23.75vh;width:30vh;height:auto;z-index:0;pointer-events:none;display:none;transform:translateX(-100%)}
 #ummi.roule{display:block;animation:roule 3s linear .3s forwards}
 @keyframes roule{from{transform:translateX(-100%) rotate(0deg)}to{transform:translateX(100vw) rotate(720deg)}}
@@ -50,27 +59,22 @@ button{font:inherit;cursor:pointer;border:0}
 .m2 .socle{height:24vh;background:#d9dee8}
 .m3 .socle{height:16vh;background:#c89a6a}
 .m1.vue .qui{font-size:6.5vh;color:var(--gold)}
-#suite{position:fixed;right:3vw;bottom:3vh;font-size:2vh;color:var(--muted)}
-#retour{position:fixed;left:3vw;bottom:3vh;background:none;color:var(--muted);font-size:1.8vh;text-decoration:underline}
+#reseau{position:fixed;left:2vw;bottom:1.4vh;font-size:1.8vh;color:var(--muted)}
 </style>
 </head>
 <body>
-<div id="jeu">
- <div class="gauche">
-  <h1>Le jeu</h1>
-  <div id="qr"></div>
-  <div class="adresse" id="adresse"></div>
- </div>
- <div class="droite">
-  <h2>Qui en est où</h2>
-  <div id="joueurs"><div class="vide">En attente des joueurs…</div></div>
-  <div class="bas">
-   <div><div id="reseau">Connexion…</div><button id="nouvelle">Nouvelle partie</button></div>
-   <button id="voir" disabled>Voir les résultats</button>
-  </div>
- </div>
+<div id="accueil" class="ecran">
+ <div class="gauche"><h1>Le jeu</h1><div id="qr"></div><div class="consigne">Scannez pour jouer</div></div>
+ <div class="droite"><h2 id="titreJoueurs">Les joueurs</h2><div id="noms"></div><div class="pied">Dix questions, vingt secondes chacune.</div></div>
 </div>
-<div id="podium">
+<div id="question" class="ecran">
+ <div class="barre"><div class="num" id="num"></div>
+  <div class="anneau"><svg viewBox="0 0 100 100"><circle class="fond" cx="50" cy="50" r="44"/><circle class="reste" id="arc" cx="50" cy="50" r="44"/></svg><b id="sec"></b></div></div>
+ <div id="q"></div>
+ <div id="reps"></div>
+ <div id="compte"></div>
+</div>
+<div id="podium" class="ecran">
  <h1>Résultats</h1>
  <div class="marches">
   <div class="marche m2"><div class="qui"></div><div class="socle">2</div></div>
@@ -78,99 +82,152 @@ button{font:inherit;cursor:pointer;border:0}
   <div class="marche m3"><div class="qui"></div><div class="socle">3</div></div>
  </div>
  <img id="ummi" src="ummi.png" alt="">
- <div id="suite">Clic, espace ou télécommande pour la suite</div>
- <button id="retour">Revenir aux joueurs</button>
 </div>
+<div id="reseau"></div>
 <script src="qr.min.js"></script>
+<script src="questions.js"></script>
 <script>
 "use strict";
-var params=new URLSearchParams(location.search);
-var RELAIS=params.get("relais")||"https://ntfy.sh/";
-var CLE="jeu-m1-partie";
+/* LE JEU, CÔTÉ ÉCRAN (02/12) — Hugo le mène : « suivant » (la manette, par Galatée ; ou espace, flèche, clic) ouvre une
+   question ; son chrono de 20 s se vide ; à la fin (ou quand tout le monde a répondu), la bonne réponse s'allume en vert ;
+   « suivant » : la question d'après ; après la dixième, les résultats (le 3e, puis le 1er et le 2e). Classement : le plus de
+   bonnes réponses, puis le moins de temps passé sur elles. Aucun score affiché.
+   Relais ntfy.sh, sujet m1jeu-<partie> : l'écran publie son état {de:"anim", etape, k, n} ; les téléphones publient
+   {de:"joueur", type:"joueur"|"rep", id, nom, k, j, ms}. Tout se relit du relais (since=all) : une page rechargée reprend
+   où elle en était.
+   Dans Galatée : la diapo « Le jeu » envoie {jeu:"suivant"} ; la page répond {jeu:"etat", pret, fini}. Tant que le jeu
+   n'est pas fini, la manette le pilote ; fini, elle repasse à la diapo suivante.
+   ?apercu=accueil|0..9|resultats : une image fixe, sans réseau (le PDF de secours) ; ?base=<adresse du dossier en
+   ligne> : l'adresse des joueurs quand la page tourne depuis un fichier local. */
+var Q=QUESTIONS, prm=new URLSearchParams(location.search);
+var RELAIS=prm.get("relais")||"https://ntfy.sh/";
+var APERCU=prm.get("apercu");
 function hasard(n){var s="",a="abcdefghjkmnpqrstuvwxyz23456789";for(var i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
-function lire(){try{return localStorage.getItem(CLE)}catch(e){return null}}
-function garder(v){try{localStorage.setItem(CLE,v)}catch(e){}}
-var partie=params.get("p")||lire()||hasard(10); garder(partie);
-var joueurs={}, source=null, vus={};
-function lienJoueur(){
- var base=location.href.replace(/animateur\.html.*$/,"");
- var u=base+"?p="+partie; if(params.get("relais"))u+="&relais="+encodeURIComponent(RELAIS);
- return u;
-}
-function dessinerQR(){
- var u=lienJoueur(), q=qrcode(0,"M"); q.addData(u); q.make();
- document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:8,margin:4,scalable:true});
- document.getElementById("adresse").textContent=u.replace(/^https?:\/\//,"");
-}
+var partie=(prm.get("p")||"").replace(/[^a-z0-9]/gi,"").slice(0,24);
+if(!partie){try{partie=localStorage.getItem("jeu-m1-partie")||""}catch(e){} if(!partie)partie=hasard(10); try{localStorage.setItem("jeu-m1-partie",partie)}catch(e){}}
+var SUJET="m1jeu-"+partie;
+var joueurs={}, vus={};
+var etat={etape:"accueil",k:-1,n:0,time:0};   // le mien, ou le dernier relu du relais
+var pas=0, minuterie=null, revele=false, reprise=null;
+function $(i){return document.getElementById(i)}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function afficher(){
- var box=document.getElementById("joueurs"), liste=Object.keys(joueurs).map(function(k){return joueurs[k]});
- box.textContent="";
- if(!liste.length){box.appendChild(el("div","vide","En attente des joueurs…"));}
- liste.sort(function(a,b){return a.arrivee-b.arrivee});
- liste.forEach(function(j){
-  var l=el("div","joueur");
-  l.appendChild(el("div","nom",j.nom||"…"));
-  var cases=el("div","cases");
-  for(var i=1;i<=j.total;i++){var c=el("i");if(j.fini||i<j.q)c.className="faite";else if(i===j.q)c.className="encours";cases.appendChild(c)}
-  l.appendChild(cases);
-  l.appendChild(el("div","etat"+(j.fini?" ok":""),j.fini?"Terminé":"Question "+j.q+" / "+j.total));
-  box.appendChild(l);
- });
- var finis=liste.filter(function(j){return j.fini}).length, bouton=document.getElementById("voir");
- bouton.disabled=finis===0;
- bouton.classList.toggle("pret",finis>0&&finis===liste.length);
+function lienJoueur(){var base=prm.get("base")||location.href.replace(/animateur\.html.*$/,"");var u=base+"?p="+partie;if(prm.get("relais"))u+="&relais="+encodeURIComponent(RELAIS);return u}
+function dessinerQR(){var q=qrcode(0,"M");q.addData(lienJoueur());q.make();$("qr").innerHTML=q.createSvgTag({cellSize:8,margin:4,scalable:true})}
+function montrer(id){["accueil","question","podium"].forEach(function(x){$(x).classList.toggle("vu",x===id)})}
+function dire(){try{parent.postMessage({jeu:"etat",pret:true,fini:etat.etape==="resultats"&&pas>=2,etape:etat.etape,k:etat.k},"*")}catch(e){}}
+function publier(){
+ if(APERCU!=null)return;
+ var m={v:2,de:"anim",etape:etat.etape,k:etat.k,n:etat.n,ts:Date.now()};
+ (function essai(){fetch(RELAIS+SUJET,{method:"POST",body:JSON.stringify(m)}).then(function(r){if(!r.ok)throw 0;$("reseau").textContent=""}).catch(function(){$("reseau").textContent="Connexion difficile, nouvel essai…";setTimeout(essai,1500)})})();
 }
-function recevoir(texte){
- var m;try{m=JSON.parse(texte)}catch(e){return}
- if(!m||m.v!==1||!m.id)return;
- var a=joueurs[m.id];
- if(a&&a.ts>m.ts)return;
- joueurs[m.id]={id:m.id,nom:String(m.nom||"").slice(0,20),q:Math.max(1,+m.q||1),total:+m.total||19,fini:!!m.fini,bons:+m.bons||0,temps:+m.temps||0,ts:+m.ts||0,arrivee:a?a.arrivee:(+m.ts||Date.now())};
- afficher();
+// ── les joueurs et leurs réponses ──
+function liste(){return Object.keys(joueurs).map(function(k){return joueurs[k]}).sort(function(a,b){return a.arrivee-b.arrivee})}
+function noms(){
+ var box=$("noms"), l=liste();box.textContent="";
+ if(!l.length)box.appendChild(el("div","vide","En attente des joueurs…"));
+ l.forEach(function(j){box.appendChild(el("span",null,j.nom))});
+ $("titreJoueurs").textContent=l.length?("Les joueurs · "+l.length):"Les joueurs";
 }
+function classement(){
+ return liste().map(function(j){var b=0,t=0;Object.keys(j.reps).forEach(function(k){var r=j.reps[k];if(Q[k]&&r.j===Q[k].b){b++;t+=r.ms}});return{nom:j.nom,bons:b,temps:t}})
+  .sort(function(a,b){return b.bons-a.bons||a.temps-b.temps||a.nom.localeCompare(b.nom)});
+}
+window.__classement=classement;     // les bancs
+function repondus(k){return liste().filter(function(j){return j.reps[k]}).length}
+function recevoir(d){
+ var m;try{m=JSON.parse(d.message)}catch(e){return}
+ if(!m||m.v!==2)return;
+ if(m.de==="joueur"){
+  var j=joueurs[m.id]||(joueurs[m.id]={id:m.id,nom:"",reps:{},arrivee:m.ts||Date.now()});
+  if(m.nom)j.nom=String(m.nom).slice(0,20);
+  if(m.type==="rep"&&Q[m.k]&&j.reps[m.k]==null&&+m.ms>=0&&+m.ms<=DUREE*1000+100)j.reps[m.k]={j:+m.j,ms:+m.ms};
+  if(etat.etape==="accueil")noms();
+  if(etat.etape==="question"){majCompte();if(!revele&&liste().length&&repondus(etat.k)===liste().length)setTimeout(reveler,1000)}
+ }else if(m.de==="anim"&&m.n>etat.n){
+  // une page rechargée reprend l'état publié — le DERNIER seulement : le relais rejoue tout l'historique d'un coup,
+  // on attend qu'il ait fini (400 ms de calme) avant de l'afficher
+  etat={etape:m.etape,k:m.k,n:m.n,time:d.time};
+  clearTimeout(reprise);reprise=setTimeout(function(){if(etat.etape==="resultats")pas=0;afficher(true)},400);
+ }
+}
+// ── les écrans ──
+function majCompte(){var n=liste().length;$("compte").textContent=n?(repondus(etat.k)+" / "+n+" ont répondu"):""}
+function poserQuestion(k){
+ var d=Q[k];
+ $("num").textContent="Question "+(k+1)+" / "+Q.length;
+ $("q").textContent=d.q;
+ var box=$("reps");box.textContent="";
+ d.r.forEach(function(t,j){var r=el("div","rep");r.appendChild(el("b",null,"ABCD"[j]));r.appendChild(el("span",null,t));box.appendChild(r)});
+}
+var C=2*Math.PI*44;
+function chrono(reste){
+ var arc=$("arc");arc.style.strokeDasharray=C;
+ clearInterval(minuterie);
+ var fin=Date.now()+reste*1000;
+ function tic(){var r=Math.max(0,(fin-Date.now())/1000);arc.style.strokeDashoffset=C*(1-r/DUREE);arc.classList.toggle("fin",r<=5);$("sec").textContent=String(Math.ceil(r));if(r<=0){clearInterval(minuterie);reveler()}}
+ tic();minuterie=setInterval(tic,100);
+}
+function reveler(){
+ if(etat.etape!=="question"||revele)return;
+ revele=true;clearInterval(minuterie);$("sec").textContent="0";$("arc").style.strokeDashoffset=C;
+ var b=Q[etat.k].b;
+ [].forEach.call($("reps").children,function(r,j){r.classList.add(j===b?"bonne":"eteinte")});
+ etat={etape:"reponse",k:etat.k,n:etat.n+1,time:Date.now()/1000};publier();dire();
+}
+function podium(){
+ var c=classement();
+ document.querySelectorAll(".marche").forEach(function(m){m.classList.remove("vue")});
+ document.querySelector(".m1 .qui").textContent=c[0]?c[0].nom:"";
+ document.querySelector(".m2 .qui").textContent=c[1]?c[1].nom:"";
+ document.querySelector(".m3 .qui").textContent=c[2]?c[2].nom:"";
+ if(pas>=1)document.querySelector(".m3").classList.add("vue");
+ if(pas>=2){document.querySelector(".m2").classList.add("vue");document.querySelector(".m1").classList.add("vue")}
+}
+function afficher(relu){
+ if(etat.etape==="accueil"){montrer("accueil");noms()}
+ else if(etat.etape==="question"){
+  montrer("question");poserQuestion(etat.k);majCompte();revele=false;
+  var reste=relu?DUREE-Math.max(0,Date.now()/1000-etat.time):DUREE;
+  if(reste<=0){revele=false;reveler();}else chrono(reste);
+ }
+ else if(etat.etape==="reponse"){
+  montrer("question");poserQuestion(etat.k);majCompte();revele=true;clearInterval(minuterie);
+  $("sec").textContent="0";$("arc").style.strokeDasharray=C;$("arc").style.strokeDashoffset=C;
+  var b=Q[etat.k].b;[].forEach.call($("reps").children,function(r,j){r.classList.add(j===b?"bonne":"eteinte")});
+ }
+ else if(etat.etape==="resultats"){montrer("podium");podium()}
+ dire();
+}
+function suivant(){
+ if(etat.etape==="accueil"){etat={etape:"question",k:0,n:etat.n+1,time:Date.now()/1000};publier();afficher(false)}
+ else if(etat.etape==="question"){reveler()}
+ else if(etat.etape==="reponse"){
+  if(etat.k<Q.length-1){etat={etape:"question",k:etat.k+1,n:etat.n+1,time:Date.now()/1000};publier();afficher(false)}
+  else{etat={etape:"resultats",k:-1,n:etat.n+1,time:Date.now()/1000};pas=0;publier();afficher(false)}
+ }
+ else if(etat.etape==="resultats"){
+  if(pas<2){pas++;podium();if(pas===2){var u=$("ummi");u.classList.remove("roule");void u.offsetWidth;u.classList.add("roule")}}
+  dire();
+ }
+}
+window.__suivant=suivant; window.__etat=function(){return{etape:etat.etape,k:etat.k,pas:pas,joueurs:liste().length,partie:partie,lien:lienJoueur()}};
+$("ummi").addEventListener("animationend",function(){this.classList.remove("roule")});
+document.addEventListener("keydown",function(e){if([" ","PageDown","ArrowRight","Enter"].indexOf(e.key)>=0){e.preventDefault();suivant()}});
+document.addEventListener("click",function(){suivant()});
+window.addEventListener("message",function(e){if(e.data&&e.data.jeu==="suivant")suivant();else if(e.data&&e.data.jeu==="etat?")dire()});
 function ecouter(){
- if(source)source.close();
- source=new EventSource(RELAIS+"m1jeu-"+partie+"/sse?since=all");
- var r=document.getElementById("reseau");
- source.onopen=function(){r.textContent="Connecté · partie "+partie};
- source.onerror=function(){r.textContent="Reconnexion…"};
- source.onmessage=function(ev){
-  var d;try{d=JSON.parse(ev.data)}catch(e){return}
-  if(d.event!=="message"||vus[d.id])return; vus[d.id]=1; recevoir(d.message);
- };
+ var src=new EventSource(RELAIS+SUJET+"/sse?since=all");
+ src.onopen=function(){$("reseau").textContent=""};
+ src.onerror=function(){$("reseau").textContent="Reconnexion au relais…"};
+ src.onmessage=function(ev){var d;try{d=JSON.parse(ev.data)}catch(e){return} if(d.event!=="message"||vus[d.id])return;vus[d.id]=1;recevoir(d)};
 }
-/* Résultats : le 3e d'abord, puis le 1er et le 2e ensemble. Aucun score n'est affiché. */
-var etape=0, classement=[];
-function ouvrirResultats(){
- classement=Object.keys(joueurs).map(function(k){return joueurs[k]}).filter(function(j){return j.fini})
-  .sort(function(a,b){return b.bons-a.bons||a.temps-b.temps});
- document.querySelectorAll(".marche").forEach(function(m){m.classList.remove("vue");m.querySelector(".qui").textContent=""});
- document.querySelector(".m1 .qui").textContent=classement[0]?classement[0].nom:"";
- document.querySelector(".m2 .qui").textContent=classement[1]?classement[1].nom:"";
- document.querySelector(".m3 .qui").textContent=classement[2]?classement[2].nom:"";
- etape=0;
- document.getElementById("ummi").classList.remove("roule");
- document.getElementById("jeu").style.display="none";
- document.getElementById("podium").style.display="flex";
- document.getElementById("suite").style.visibility="visible";
-}
-function suite(){
- if(document.getElementById("podium").style.display!=="flex")return;
- etape++;
- if(etape===1)document.querySelector(".m3").classList.add("vue");
- if(etape===2){document.querySelector(".m2").classList.add("vue");document.querySelector(".m1").classList.add("vue");document.getElementById("suite").style.visibility="hidden";document.getElementById("ummi").classList.add("roule")}
-}
-document.getElementById("voir").onclick=ouvrirResultats;
-document.getElementById("ummi").addEventListener("animationend",function(){this.classList.remove("roule")});
-document.getElementById("podium").addEventListener("click",function(e){if(e.target.id!=="retour")suite()});
-document.addEventListener("keydown",function(e){if([" ","PageDown","ArrowRight","Enter"].indexOf(e.key)>=0){e.preventDefault();suite()}});
-document.getElementById("retour").onclick=function(){document.getElementById("podium").style.display="none";document.getElementById("jeu").style.display="grid"};
-document.getElementById("nouvelle").onclick=function(){
- if(!confirm("Commencer une nouvelle partie ? Les joueurs actuels devront scanner le nouveau QR code."))return;
- partie=hasard(10);garder(partie);joueurs={};vus={};afficher();dessinerQR();ecouter();
-};
-dessinerQR(); afficher(); ecouter();
+if(APERCU!=null){
+ // une image fixe pour le PDF : l'accueil, une question avec sa bonne réponse, ou le podium vide
+ dessinerQR();
+ if(APERCU==="accueil"){montrer("accueil");noms()}
+ else if(APERCU==="resultats"){montrer("podium")}
+ else{var k=+APERCU;montrer("question");poserQuestion(k);$("sec").textContent="";$("arc").style.strokeDasharray=C;$("arc").style.strokeDashoffset=C;[].forEach.call($("reps").children,function(r,j){r.classList.add(j===Q[k].b?"bonne":"eteinte")});$("compte").textContent=""}
+}else{dessinerQR();afficher(false);ecouter()}
 </script>
 </body>
 </html>
